@@ -1,3 +1,9 @@
+## 手算一个 tile 的复用与容量（2026-12-08）
+
+运行 `python3 paper_reading/roller_tile.py`。一个线程块计算 64×64 个输出，每个阶段读入 64×32 和 32×64 两块 FP16 数据，共 8 KiB。双缓冲同时驻留两套输入，所需空间增加到 16 KiB。K 总长为 128 时，共需取入四组 A、B，产生 1,048,576 FLOPs，写出 FP32 结果需要 16 KiB。理想输入和输出流量合计 48 KiB；若还要读取原来的 C，传 `--read-c`。
+
+这些数字假设整块对齐、输入在块内充分复用。共享内存填充、寄存器、跨块缓存命中、线程安排和硬件吞吐都会影响真实耗时。Roller 还要递归构造各层 rTile，并用微性能模型筛选 rProgram，这个单层计算器只能帮助读者核算其中一个候选。2022 年 7 月的论文和作者后续的四项编译器工作回顾分别给出了模型和跨算子方向的上下文。[OSDI 论文](https://www.usenix.org/conference/osdi22/presentation/zhu) · [GiantPandaCV 中文解读，2022-09-28](https://cloud.tencent.cn/developer/article/2126764) · [微软研究院回顾](https://www.microsoft.com/en-us/research/blog/building-a-heavy-metal-quartet-of-ai-compilers/)
+
 今天来阅读一下最近 OSDI 放出的微软的 Roller 这篇论文，题目为：《Roller: Fast and Efficient Tensor Compilation
 for Deep Learning》
 
