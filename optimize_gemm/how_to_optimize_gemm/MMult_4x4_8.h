@@ -113,14 +113,17 @@ void MY_MMult_4x4_8( int m, int n, int k, float *a, int lda,
                                     float *b, int ldb,
                                     float *c, int ldc )
 {
-  int i, j;
+  if (m <= 0 || n <= 0 || k <= 0) return;
+  const int tiled_m = m - m % 4, tiled_n = n - n % 4;
+  for (int j = 0; j < tiled_n; j += 4)
+    for (int i = 0; i < tiled_m; i += 4)
+      AddDot4x4(k, &A(i, 0), lda, &B(0, j), ldb, &C(i, j), ldc);
 
-  for ( j=0; j<n; j+=4 ){        /* Loop over the columns of C, unrolled by 4 */
-    for ( i=0; i<m; i+=4 ){        /* Loop over the rows of C */
-      /* Update C( i,j ), C( i,j+1 ), C( i,j+2 ), and C( i,j+3 ) in
-	 one routine (four inner products) */
-
-      AddDot4x4( k, &A( i,0 ), lda, &B( 0,j ), ldb, &C( i,j ), ldc );
-    }
+  // Full rows need just the right fringe. Tail rows need every column.
+  for (int i = 0; i < m; ++i) {
+    const int first_column = i < tiled_m ? tiled_n : 0;
+    for (int j = first_column; j < n; ++j)
+      for (int p = 0; p < k; ++p)
+        C(i, j) += A(i, p) * B(p, j);
   }
 }
