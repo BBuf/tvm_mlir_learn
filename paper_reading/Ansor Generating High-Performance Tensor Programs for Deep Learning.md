@@ -1,3 +1,9 @@
+## 复查仓库保存的测量记录（2026-12-08）
+
+在根目录执行 `python3 optimize_gemm/auto_scheduler/inspect_log.py`，无需安装历史 TVM。每个成功 trial 先对重复测量取中位数，再记录同一任务描述内最小值的文件行号。失败 trial 单独计数。日志保存了 70 个成功记录，三种目标依次为通用 LLVM（50）、core-avx2（10）、skylake-avx512（10）。
+
+这里的工作负载键只有函数名 `gemm`，没有 M、N、K。即使键和目标相同，旧脚本捕获的全局形状也可能变化。复现实验还需要当时的源码、输入尺寸、设备和编译版本。表中耗时只代表归档测量；比较目标指令集前应在同一台机器、同一个问题规模重新测量。[OSDI 2020 论文与报告](https://www.usenix.org/conference/osdi20/presentation/zheng) · [TVM 的旧日志格式](https://github.com/apache/tvm/blob/v0.8.0/src/auto_scheduler/measure_record.cc)
+
 # Ansor调研报告
 
 - 论文链接：https://arxiv.org/abs/2006.06762   OSDI 2020
