@@ -8,7 +8,7 @@ These are the videos, author notes, papers, courses and tools collected in the R
 
 ## Videos and course material
 
-Continue by year · [2022](compiler-readings.md#talks-and-course-lessons-in-2022) · [2023](compiler-readings.md#talks-and-course-lessons-in-2023) · [2025](compiler-readings.md#talks-and-course-lessons-in-2025)
+Continue by year · [2022](compiler-readings.md#talks-and-course-lessons-in-2022) · [2023](compiler-readings.md#talks-and-course-lessons-in-2023) · [2025](compiler-readings.md#talks-and-course-lessons-in-2025) · [2026](compiler-readings.md#talks-and-course-lessons-in-2026)
 
 ### GiantPandaCV translations
 
@@ -92,7 +92,7 @@ The translated LLVM series follows the [LAC/DCC LLVM course examples](https://gi
 
 ## GiantPandaCV original notes
 
-Continue by year · [2023](compiler-readings.md#giantpandacv-notes-in-2023) · [2024](compiler-readings.md#giantpandacv-notes-in-2024)
+Continue by year · [2023](compiler-readings.md#giantpandacv-notes-in-2023) · [2024](compiler-readings.md#giantpandacv-notes-in-2024) · [2025](compiler-readings.md#bbuf-notes-in-2025) · [2026](compiler-readings.md#bbuf-notes-in-2026)
 
 - [TVM 学习指南（个人版）](https://mp.weixin.qq.com/s/NM5yvxW2JSbR06RmrR3ubw)
 - [白杨：TVM源语-Compute篇](https://mp.weixin.qq.com/s/ohWy5yBrsKpzApfjQLXWJg)
@@ -304,7 +304,7 @@ Continue by year · [2022](compiler-readings.md#compiler-designs-and-papers-in-2
 
 ## Courses and recurring columns
 
-Continue by year · [2022](compiler-readings.md#talks-and-course-lessons-in-2022) · [2023](compiler-readings.md#talks-and-course-lessons-in-2023) · [2025](compiler-readings.md#talks-and-course-lessons-in-2025)
+Continue by year · [2022](compiler-readings.md#talks-and-course-lessons-in-2022) · [2023](compiler-readings.md#talks-and-course-lessons-in-2023) · [2025](compiler-readings.md#talks-and-course-lessons-in-2025) · [2026](compiler-readings.md#talks-and-course-lessons-in-2026)
 
 - [陈天奇 MLC课程](https://book-zh.mlc.ai/)
 - [大模型 AI Compiler 学习材料](https://dwpl6xgouw.feishu.cn/wiki/DIxDwbd4Ki8fcskaT9Nc0wQznub)

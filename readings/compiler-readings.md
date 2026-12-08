@@ -1,13 +1,13 @@
 # Compiler readings, 2022–2026
 
-37 additions to the [original reading collection](original-collection.md), selected through December 8, 2026. Dates refer to the linked publication, talk or course edition. Titles follow the source language.
+43 additions to the [original reading collection](original-collection.md), selected through December 8, 2026. Dates refer to the linked publication, talk or course edition. BBuf’s personal notes use the earliest dated copy in his repository, including earlier paths. Titles follow the source language.
 
 [2022](#2022) · [2023](#2023) · [2024](#2024) · [2025](#2025) · [2026](#2026)
 
 | Topic | 2022 | 2023 | 2024 | 2025 | 2026 |
 | --- | --- | --- | --- | --- | --- |
-| Talks and course lessons | [1](#talks-and-course-lessons-in-2022) | [1](#talks-and-course-lessons-in-2023) | — | [2](#talks-and-course-lessons-in-2025) | — |
-| GiantPandaCV notes | — | [4](#giantpandacv-notes-in-2023) | [1](#giantpandacv-notes-in-2024) | — | — |
+| Talks and course lessons | [1](#talks-and-course-lessons-in-2022) | [1](#talks-and-course-lessons-in-2023) | — | [2](#talks-and-course-lessons-in-2025) | [2](#talks-and-course-lessons-in-2026) |
+| GiantPandaCV and BBuf notes | — | [4](#giantpandacv-notes-in-2023) | [1](#giantpandacv-notes-in-2024) | [2](#bbuf-notes-in-2025) | [2](#bbuf-notes-in-2026) |
 | LLVM and code generation | [2](#llvm-and-code-generation-in-2022) | — | [1](#llvm-and-code-generation-in-2024) | [1](#llvm-and-code-generation-in-2025) | [1](#llvm-and-code-generation-in-2026) |
 | TVM and MLC | — | [2](#tvm-and-mlc-in-2023) | [1](#tvm-and-mlc-in-2024) | [1](#tvm-and-mlc-in-2025) | [2](#tvm-and-mlc-in-2026) |
 | MLIR and IREE | — | [2](#mlir-and-iree-in-2023) | — | [2](#mlir-and-iree-in-2025) | [2](#mlir-and-iree-in-2026) |
@@ -87,6 +87,11 @@
 - **Alex Zinenko** (2025-04-15). Once an operation has reached the LLVM dialect, how does it become an LLVM instruction? The keynote follows the translation interface and explains why calling conventions still matter. [Deep Dive into the MLIR to LLVM IR Translation Mechanism](https://www.youtube.com/watch?v=hkgWi0oN_L8) · [Slides](https://llvm.org/devmtg/2025-04/slides/keynote/zinenko_deep_dive.pdf)
 - **Cornell CS 6120** (Fall 2025, course edition). Work through the conditions for hoisting an instruction to a loop preheader, then try the Bril implementation task. The lesson includes the lecture recording. [Lesson 8: Loop Optimization](https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/)
 
+### BBuf notes in 2025
+
+- **BBuf** (2025-09-30, first archived by the author). Start with a mixed prefill/decode capture log, find the FX pass that partitions the graph at attention, and follow how each compiled subgraph is cached for general and specific shapes. [vLLM PIECEWISE CUDA Graph 技术学习笔记](https://github.com/BBuf/how-to-optim-algorithm-in-cuda/blob/master/large-language-model/vllm/vLLM%20PIECEWISE%20CUDA%20Graph%20技术学习笔记.md)
+- **BBuf** (2025-10-09, first archived by the author). Trace sparse index selection and attention from the PyTorch reference into TileLang. Compare which copies can be lowered to TMA with the irregular gathers that explicitly disable that path. [从DeepSeek V3.2 DSA算子看TileLang编译器的细节](https://github.com/BBuf/how-to-optim-algorithm-in-cuda/blob/master/large-language-model/kernels/从DeepSeek%20V3.2%20DSA算子看TileLang编译器的细节.md)
+
 ### LLVM and code generation in 2025
 
 - **Pedro Lobo** (2025-09-08). Examine the proposed byte type through raw memory copies. The examples distinguish the problems of spreading poison bits and losing pointer provenance when copying through integers. [GSoC 2025 - Byte Type: Supporting Raw Data Copies in the LLVM IR](https://blog.llvm.org/posts/2025-08-29-gsoc-byte-type/)
@@ -106,6 +111,16 @@
 - **Albresky** (2025-12-28). Use vector addition to locate the compiler stages, then follow one operation, device_print, through the NVIDIA lowering path. The two scales make individual passes easier to place. [Triton 编译流程及 Op lowering](https://www.albresky.cn/triton-insight/)
 
 ## 2026
+
+### Talks and course lessons in 2026
+
+- **Tuomas Karna and Rolf Morel** (2026-04-13). Follow a 4K GEMM through workgroup tiling, prefetch choices and Xe instruction constraints. The slides show how filtering invalid combinations shrinks the search that the tuner has to measure. [Auto-tuning MLIR schedules for Intel GPUs](https://llvm.org/devmtg/2026-04/slides/mlir/mlir_karna.pdf) · [Workshop program](https://llvm.swoogo.com/2026eurollvm/session/4050961/auto-tuning-mlir-schedules-for-intel-gpus)
+- **孔昊然, Peking University Weiming Supercomputing Team and Linux Club** (2026-08-01). Use the Chinese workshop slides to trace a kernel from TIR to generated code, then derive which thread owns each fragment element. The pipelined-copy examples connect that mapping to memory traffic. [Parallel Programming with TileLang](https://infra.seminars.lcpu.dev/slides/workshop01.pdf) · [Workshop program](https://lcpu.dev/news/2026-infra-workshop-tilelang/)
+
+### BBuf notes in 2026
+
+- **BBuf** (2026-05-07, first archived by the author). Read BBuf’s code commentary alongside the Ant Group and SGLang meetup slides. In the Blackwell GEMM epilogue, follow the ready flag from the producer warp to the warp that issues the multimem reduction. [蚂蚁开源 x SGLang Meetup技术回放解读之基于CUTE DSL的通信计算重叠算子实践](https://github.com/BBuf/how-to-optim-algorithm-in-cuda/blob/master/large-language-model/sglang/蚂蚁开源%20x%20SGLang%20Meetup技术回放解读之基于CUTE%20DSL的通信计算重叠算子实践.md)
+- **BBuf** (2026-09-27, first archived by the author). Follow the eager output between two captured graph segments. The Z-Image failure explains why its storage must outlive replay, and the LTX-2 case shows which warmup shapes must match a request. [记录下SGLang Diffusion BCG的实现和调试](https://github.com/BBuf/how-to-optim-algorithm-in-cuda/blob/master/large-language-model/sglang/记录下SGLang%20Diffusion%20BCG的实现和调试.md)
 
 ### LLVM and code generation in 2026
 
