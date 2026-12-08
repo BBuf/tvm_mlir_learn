@@ -1,3 +1,14 @@
+## LLVM 23 的可运行例子（2026-12-08）
+
+本文保留了早期 TensorFlow ODS 的写法。用同一套 LLVM 安装的 `mlir-tblgen` 和头文件，可以先从 [IdentityOps.td](IdentityOps.td) 生成声明和实现。将 `MLIR_INCLUDE` 设为包含 `mlir/IR/OpBase.td` 的安装目录，再在仓库根目录执行下列命令。
+
+```sh
+mlir-tblgen -I "$MLIR_INCLUDE" -gen-op-decls mlir-ods/IdentityOps.td > IdentityOps.h.inc
+mlir-tblgen -I "$MLIR_INCLUDE" -gen-op-defs mlir-ods/IdentityOps.td > IdentityOps.cpp.inc
+```
+
+`learn.identity` 既没有内存效果又可无条件推测执行，符合 `Pure` 的两个条件。对于可能因输入而失败的操作，应分别检查内存效果和可推测性。`SameOperandsAndResultType` 让汇编解析器从操作数推导结果类型，打印格式只需给一次类型。删除这个约束并保持当前格式，生成器就无法推导结果的类型。生成的 C++ 还需加入 dialect 注册和构建才可在 `mlir-opt` 中解析该操作。[ODS 官方文档](https://mlir.llvm.org/docs/DefiningDialects/Operations/) · [LLVM 23.1.6 副作用接口](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.6/mlir/include/mlir/Interfaces/SideEffectInterfaces.td)
+
 # 前言
 在[【从零开始学深度学习编译器】十二，MLIR Toy Tutorials学习笔记一](https://mp.weixin.qq.com/s/jMHesvKmAUU5dYH0WznulA) 中提到MLIR是通过Dialect来统一各种不同级别的IR，即负责定义各种Operation（算子）。然后对Dialect和Operation的定义又是通过TabelGen规范构造的，通过TableGen驱动MLIR的Operation定义也被称作ODS（ Operation Definition Specification) 。我们目前只是简单认识了Toy Tutorials的Dialect和Operation是如何通过ODS定义的，但对ODS本身的语法以及一些限制都没有太多了解，这就导致在看一些相关工程的Operation定义时时常陷入迷惑，不知道某个字段是什么含义，或者说自定义Op的时候的应当如何声明操作数和Attr（举个例子，要将卷积的groups参数设置为可选的属性，应该怎么做）。
 
