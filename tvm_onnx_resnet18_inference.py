@@ -1,45 +1,45 @@
-import onnx
+"""Compile a local, trusted ResNet-18 ONNX model for LLVM with TVM 0.27."""
+import argparse
+from pathlib import Path
+
 import numpy as np
+import onnx
 import tvm
-from tvm import te
-import tvm.relay as relay
+from tvm import relax
+from tvm.relax.frontend.onnx import from_onnx
 
-onnx_model = onnx.load('resnet18.onnx')
+from resnet_inputs import CAT_IMAGE, image_tensor
 
-from PIL import Image
-image_path = 'cat.png'
-img = Image.open(image_path).resize((224, 224))
 
-# Preprocess the image and convert to tensor
-from torchvision import transforms
+def single_input_name(model):
+    params = {initializer.name for initializer in model.graph.initializer}
+    names = [value.name for value in model.graph.input if value.name not in params]
+    if len(names) != 1:
+        raise ValueError(f"Expected one image input, found {names}")
+    return names[0]
 
-my_preprocess = transforms.Compose(
-    [
-        transforms.Resize(256),
-        transforms.CenterCrop(224),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-    ]
-)
-img = my_preprocess(img)
-x = np.expand_dims(img, 0)
 
-target = "llvm"
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path, default=Path("resnet18.onnx"))
+    parser.add_argument("--image", type=Path, default=CAT_IMAGE)
+    parser.add_argument("--verify", action="store_true", help="Compare every logit against ONNX Runtime")
+    args = parser.parse_args()
+    onnx.checker.check_model(str(args.model))
+    model = onnx.load(str(args.model))
+    name = single_input_name(model)
+    image = image_tensor(args.image).numpy()
+    mod = from_onnx(model, shape_dict={name: image.shape})
+    vm = relax.VirtualMachine(tvm.compile(mod, target="llvm"), tvm.cpu())
+    actual = vm["main"](tvm.runtime.tensor(image)).numpy()
+    if args.verify:
+        import onnxruntime as ort
 
-input_name = "input.1"
-shape_dict = {input_name: x.shape}
-mod, params = relay.frontend.from_onnx(onnx_model, shape_dict)
+        session = ort.InferenceSession(str(args.model), providers=["CPUExecutionProvider"])
+        reference, = session.run(None, {name: image})
+        np.testing.assert_allclose(actual, reference, rtol=2e-4, atol=3e-5)
+    print(f"Input {name}: logits {actual.shape}, top-1 class index {actual.argmax(axis=1).item()}")
 
-print(mod)
 
-with tvm.transform.PassContext(opt_level=6):
-    intrp = relay.build_module.create_executor("graph", mod, tvm.cpu(0), target)
-
-######################################################################
-# Execute on TVM
-# ---------------------------------------------
-dtype = "float32"
-tvm_output = intrp.evaluate()(tvm.nd.array(x.astype(dtype)), **params).asnumpy()
-
-print(np.argmax(tvm_output))
-
+if __name__ == "__main__":
+    main()
