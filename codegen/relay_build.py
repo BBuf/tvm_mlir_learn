@@ -1,5 +1,4 @@
-import ssl
-ssl._create_default_https_context = ssl._create_unverified_context
+"""Generate ResNet-18 in the historical Relay environment (TVM v0.8.0)."""
 
 from tvm import relay
 from tvm.relay import testing
@@ -9,11 +8,11 @@ import tvm
 resnet18_mod, resnet18_params = relay.testing.resnet.get_workload(num_layers=18)
 
 
-with relay.build_config(opt_level=0):
-    graph, lib, params = relay.build_module.build(resnet18_mod, "llvm", params=resnet18_params)
+with tvm.transform.PassContext(opt_level=0):
+    factory = relay.build(resnet18_mod, target="llvm", params=resnet18_params)
 
 # print relay ir
 print(resnet18_mod.astext(show_meta_data=False))
 
 # print source code
-print(lib.get_source())
+print(factory.get_lib().get_source())
