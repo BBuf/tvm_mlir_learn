@@ -1,3 +1,7 @@
+## Run a current pass with TVM 0.27
+
+From the repository root, run `python relay/relax_fold_constant.py` with the LLVM-enabled CPU wheel. The example visits the actual call nodes around the pass. Two constant vectors can be added before execution, while multiplying their sum by a runtime argument must remain in the module. Both versions execute and check all output elements. The original Relay tutorial below describes the earlier IR and pass API. [Current Relax implementation](https://github.com/apache/tvm/blob/v0.27.0.post1/src/relax/transform/fold_constant.cc)
+
 # TVM Realy Learn
 
 ## 1. Overview
