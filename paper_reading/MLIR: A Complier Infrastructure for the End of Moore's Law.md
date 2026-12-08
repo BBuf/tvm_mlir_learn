@@ -1,3 +1,14 @@
+## 在 LLVM 23 查看一条真实的 lowering 路径（2026-12-08）
+
+[小型矩阵乘 IR](lowering_matmul.mlir) 计算 `C += A @ B`。三个 memref 来自调用者，`outs(%c)` 的初值参加累加。若想算纯矩阵乘，调用者先将 C 置零。
+
+```sh
+mlir-opt paper_reading/lowering_matmul.mlir -convert-linalg-to-loops -o matmul-scf.mlir
+mlir-opt matmul-scf.mlir -convert-scf-to-cf -convert-to-llvm -reconcile-unrealized-casts -o matmul-llvm.mlir
+```
+
+第一份输出中有两重空间循环和一重归约循环。乘法读取 A、B，累加时读写同一 C 元素。第二份输出把循环变成了基本块分支，memref 的寻址落到 LLVM dialect。原例直接选用了 buffer 语义，因此没有 tensor bufferization 步骤；`llvm.func` 仍属于 MLIR，导出 LLVM IR 还有后续翻译步骤。[Linalg 方言](https://mlir.llvm.org/docs/Dialects/Linalg/) · [LLVM IR 目标说明](https://mlir.llvm.org/docs/TargetLLVMIR/)
+
 【GiantPandaCV导语】本文是对MLIR的论文解读以及实践，这里的实践指的是把MLIR的要点在OneFlow Dialect中进行了对应，并解释了每个要点的实现方法以及这些要点的相关性，算是对MLIR学习过程的一个阶段总结。本文分为2大部分，第一部分为1-6节，主要是阅读MLIR论文，第7节是根据OneFlow Dialect解释论文中提到的MLIR基础架构中的要点如Type，Attribute，Operation，Trait，Interfaces，Region，Block等等。本文只是想起到抛砖引玉的效果让更多小伙伴了解MLIR这个编译架构，如果对你有帮助欢迎关注一下我这个从零开始学深度学习编译器的github仓库：https://github.com/BBuf/tvm_mlir_learn。
 
 
