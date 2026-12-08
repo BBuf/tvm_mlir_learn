@@ -11,7 +11,7 @@ from torchvision.models import ResNet18_Weights
 from tvm import relax
 from tvm.relax.frontend.torch import from_exported_program
 
-from resnet_inputs import CAT_IMAGE, image_tensor, make_model
+from resnet_inputs import CAT_IMAGE, check_logits, image_tensor, make_model
 
 
 def time_cpu_call(call, repeats):
@@ -43,8 +43,8 @@ def main():
         return vm["main"](image_tvm)
 
     with torch.inference_mode():
-        reference = model(image).numpy()
-        actual = run_tvm().numpy()
+        reference = check_logits(model(image).numpy(), "PyTorch")
+        actual = check_logits(run_tvm().numpy(), "TVM", expected_shape=reference.shape)
         np.testing.assert_allclose(actual, reference, rtol=2e-4, atol=3e-5)
         for name, call in (("PyTorch eager", lambda: model(image)), ("TVM Relax", run_tvm)):
             print(f"{name} CPU median ({args.repeats} runs): {time_cpu_call(call, args.repeats):.3f} ms")

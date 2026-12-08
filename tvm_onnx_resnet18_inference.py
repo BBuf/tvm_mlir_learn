@@ -8,7 +8,7 @@ import tvm
 from tvm import relax
 from tvm.relax.frontend.onnx import from_onnx
 
-from resnet_inputs import CAT_IMAGE, image_tensor
+from resnet_inputs import CAT_IMAGE, check_logits, image_tensor
 
 
 def single_input_name(model):
@@ -31,12 +31,13 @@ def main():
     image = image_tensor(args.image).numpy()
     mod = from_onnx(model, shape_dict={name: image.shape})
     vm = relax.VirtualMachine(tvm.compile(mod, target="llvm"), tvm.cpu())
-    actual = vm["main"](tvm.runtime.tensor(image)).numpy()
+    actual = check_logits(vm["main"](tvm.runtime.tensor(image)).numpy(), "TVM")
     if args.verify:
         import onnxruntime as ort
 
         session = ort.InferenceSession(str(args.model), providers=["CPUExecutionProvider"])
         reference, = session.run(None, {name: image})
+        check_logits(reference, "ONNX Runtime", expected_shape=actual.shape)
         np.testing.assert_allclose(actual, reference, rtol=2e-4, atol=3e-5)
     print(f"Input {name}: logits {actual.shape}, top-1 class index {actual.argmax(axis=1).item()}")
 
