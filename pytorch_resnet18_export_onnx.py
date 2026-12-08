@@ -1,37 +1,38 @@
-import torch
+"""Export ResNet-18. Use --weights none for an offline compiler fixture."""
+import argparse
+from pathlib import Path
+
 import numpy as np
-import torchvision
+import onnx
+import torch
 
-model_name = "resnet18"
-model = getattr(torchvision.models, model_name)(pretrained=True)
-model = model.eval()
+from resnet_inputs import CAT_IMAGE, image_tensor, make_model
 
-from PIL import Image
-image_path = 'cat.png'
-img = Image.open(image_path).resize((224, 224))
 
-# Preprocess the image and convert to tensor
-from torchvision import transforms
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--image", type=Path, default=CAT_IMAGE)
+    parser.add_argument("--weights", choices=("imagenet", "none"), default="imagenet")
+    parser.add_argument("--output", type=Path, default=Path("resnet18.onnx"))
+    parser.add_argument("--verify", action="store_true", help="Compare against CPU ONNX Runtime")
+    args = parser.parse_args()
+    model = make_model(args.weights)
+    image = image_tensor(args.image)
+    with torch.inference_mode():
+        reference = model(image).numpy()
+        torch.onnx.export(
+            model, (image,), str(args.output), input_names=["image"], output_names=["logits"],
+            dynamo=True, opset_version=18, external_data=False,
+        )
+    onnx.checker.check_model(str(args.output))
+    if args.verify:
+        import onnxruntime as ort
 
-my_preprocess = transforms.Compose(
-    [
-        transforms.Resize(256),
-        transforms.CenterCrop(224),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]),
-    ]
-)
-img = my_preprocess(img)
-img = np.expand_dims(img, 0)
+        session = ort.InferenceSession(str(args.output), providers=["CPUExecutionProvider"])
+        actual, = session.run(["logits"], {"image": image.numpy()})
+        np.testing.assert_allclose(actual, reference, rtol=1e-4, atol=2e-5)
+    print(f"{args.output}  top-1 class index {reference.argmax(axis=1).item()}")
 
-with torch.no_grad():
-    torch_img = torch.from_numpy(img)
-    output = model(torch_img)
 
-    top1_torch = np.argmax(output.numpy())
-
-print(top1_torch)
-
-# export onnx
-
-torch_out = torch.onnx.export(model, torch_img, 'resnet18.onnx', verbose=True, export_params=True)
+if __name__ == "__main__":
+    main()
