@@ -1,3 +1,8 @@
+"""Historical TE version. For TVM 0.27 run python scheduler/rfactor_stir.py.
+
+The S-TIR example splits the reduction into four partial sums, lowers both
+blocks and verifies an odd-width tail on LLVM.
+"""
 # rfactor对原tensor在axis方向以factor_axis为间隔做reduction操作。
 import tvm
 from tvm import te
