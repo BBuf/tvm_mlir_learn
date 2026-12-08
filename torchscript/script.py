@@ -1,27 +1,49 @@
-#coding=utf-8
+"""Compare historical TorchScript scripting and tracing on a shape-dependent branch."""
+import io
+
 import torch
-import torch.nn as nn
+from torch import nn
+
 
 class MyModule(nn.Module):
     def __init__(self):
-        super(MyModule,self).__init__()
-        self.conv1 = nn.Conv2d(1,3,3)
-        self.conv2 = nn.Conv2d(2,3,3)
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 3, 3)
+        self.conv2 = nn.Conv2d(2, 3, 3)
 
-    def forward(self,x):
-        b,c,h,w = x.shape
-        if c ==1:
-            x = self.conv1(x)
+    def forward(self, x):
+        if x.size(1) == 1:
+            return self.conv1(x)
+        return self.conv2(x)
+
+
+def main():
+    torch.manual_seed(0)
+    model = MyModule().eval()
+    one = torch.rand(1, 1, 8, 8)
+    two = torch.rand(1, 2, 8, 8)
+    scripted = torch.jit.script(model)
+    traced = torch.jit.trace(model, one)
+    with torch.no_grad():
+        torch.testing.assert_close(traced(one), model(one))
+        try:
+            traced(two)
+        except RuntimeError as error:
+            if "channel" not in str(error):
+                raise
         else:
-            x = self.conv2(x)
-        return x
+            raise AssertionError("Tracing unexpectedly preserved the second convolution")
 
-model = MyModule()
+        # Only load bytes produced by this example.
+        buffer = io.BytesIO()
+        torch.jit.save(scripted, buffer)
+        buffer.seek(0)
+        restored = torch.jit.load(buffer)
+        for image in (one, two):
+            torch.testing.assert_close(scripted(image), model(image))
+            torch.testing.assert_close(restored(image), model(image))
+    print(scripted.code)
 
-# 这样写会报错，因为有控制流
-# trace_module = torch.jit.trace(model,torch.rand(1,1,224,224)) 
 
-# 此时应该用script方法
-script_module = torch.jit.script(model) 
-print(script_module.code)
-output = script_module(torch.rand(1,1,224,224))
+if __name__ == "__main__":
+    main()
