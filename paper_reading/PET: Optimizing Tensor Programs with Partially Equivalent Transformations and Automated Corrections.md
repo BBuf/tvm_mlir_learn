@@ -1,3 +1,9 @@
+## 把两张输入拼接后，哪两个值需要校正（2026-12-08）
+
+运行 `python3 paper_reading/pet_boundary.py` 可逐项复算一个一维教学例子。原文图 1 的核心问题是相邻输入之间的边界。我们将两行信号首尾拼接，对整行执行一次宽度为 3 的互相关，然后还原两行；参考实现分别对每一行做相同的零填充互相关。
+
+设核为 `[L, C, R]`。第一行最后一个输出多算了 `R × 第二行首项`；第二行第一个输出多算了 `L × 第一行末项`。减去这两项即可恢复参考结果。脚本先用手算例验证两个错误项为 16 和 6，再检查宽度为 1 的极端情况与多组随机输入。这个一维构造用来解释论文的边界校正思路，无法据此推断二维实现的性能或通用校正搜索的正确性。[OSDI 2021 原文和报告](https://www.usenix.org/conference/osdi21/presentation/wang) · [作者的实现](https://github.com/thu-pacman/PET)
+
 今天来阅读一篇OSDI 2021的论文，《PET: Optimizing Tensor Programs with Partially Equivalent Transformations
 and Automated Corrections》。
 
