@@ -19,3 +19,20 @@ jobs:
         env:
           SANITIZERS: address,undefined
         run: bash scripts/check_archive_examples.sh
+
+  tvm-llvm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.11'
+      - run: python -m pip install apache-tvm==0.27.0.post1 numpy
+      - name: Compile and execute original and transformed modules
+        run: |
+          python scheduler/tile_stir.py
+          python scheduler/rfactor_stir.py
+          python relay/relax_fold_constant.py

@@ -37,6 +37,7 @@ if __name__ == "__main__":
     assert op_counts(after) == {"relax.multiply": 1}
     for label, module in (("before", before), ("after", after)):
         print(label, op_counts(module))
+        print(module.script())
         vm = relax.VirtualMachine(tvm.compile(module, target="llvm"), tvm.cpu())
         for x in (np.zeros(3, dtype="float32"), np.array([2, -3, 7], dtype="float32")):
             actual = vm["main"](tvm.runtime.tensor(x)).numpy()
