@@ -6,6 +6,7 @@ Learning notes and executable experiments for deep learning compilers.
 
 - [Original bookmarks, 2021–March 2025](readings/original-collection.md) include the GiantPandaCV articles and translated talks, Chinese LLVM, MLIR and TVM series, paper notes, courses and debugging tools.
 - [43 additional readings and talks, 2022–2026](readings/compiler-readings.md) are indexed by year and topic. Follow a compiler pass, inspect the generated code, or compare how different systems express a schedule.
+- [46 compiler articles and answers on Zhihu, 2017–2026](readings/zhihu-compiler-readings.md) cover Relay and Relax, tensor scheduling, MLIR and IREE lowering, LLVM passes and Triton layouts.
 
 ## Choose an experiment
 
