@@ -34,5 +34,6 @@ jobs:
       - name: Compile and execute original and transformed modules
         run: |
           python scheduler/tile_stir.py
+          python scheduler/audit_tiles.py
           python scheduler/rfactor_stir.py
           python relay/relax_fold_constant.py
