@@ -13,7 +13,7 @@ Learning notes and executable experiments for deep learning compilers.
 | Question | Entry point | Requirements |
 | --- | --- | --- |
 | How can I check this checkout quickly? | `bash scripts/check_archive_examples.sh` | Python 3, Bash, a C++11 compiler with UBSan |
-| How does loop tiling guard a tail? How are partial sums initialized? | [Block schedules](scheduler/README.md) and [reduction factoring](scheduler/rfactor_stir.py) | Apache TVM 0.27.0.post1 with LLVM, NumPy |
+| How does loop tiling guard a tail? How are partial sums initialized? | [Audit the generated tile predicate](scheduler/README.md) and [factor a reduction](scheduler/rfactor_stir.py) | Apache TVM 0.27.0.post1 with LLVM, NumPy |
 | Which operations survive a compiler pass? | [Relax constant folding](relay/README.md) and [MLIR lowering](paper_reading/lowering_matmul.mlir) | TVM CPU wheel or LLVM 23 MLIR tools, respectively |
 | How do model import routes compare? | [PyTorch export to ONNX](pytorch_resnet18_export_onnx.py), [ONNX to Relax](tvm_onnx_resnet18_inference.py), [PyTorch export to Relax](tvm_pytorch_resnet18_inference.py) | PyTorch, torchvision, TVM, ONNX and ONNX Runtime for ONNX verification |
 | How do I read an ODS definition? | [ODS notes and generator commands](mlir-ods/MLIR%20ODS%E8%A6%81%E7%82%B9%E6%80%BB%E7%BB%93.md) | Matching MLIR TableGen and headers |
