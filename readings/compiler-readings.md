@@ -2,6 +2,8 @@
 
 43 additions to the [original reading collection](original-collection.md), selected through December 8, 2026. Dates refer to the linked publication, talk or course edition. BBuf’s personal notes use the earliest dated copy in his repository, including earlier paths. Titles follow the source language.
 
+For hands-on study, see [four compiler investigations](compiler-engineering.md). The companion guide adds 25 sources, including nine engineering posts from 2026, with exercises on graph capture, reductions, buffer lifetime and regression diagnosis. Its entries are separate from the annual counts below.
+
 [2022](#2022) · [2023](#2023) · [2024](#2024) · [2025](#2025) · [2026](#2026)
 
 | Topic | 2022 | 2023 | 2024 | 2025 | 2026 |
