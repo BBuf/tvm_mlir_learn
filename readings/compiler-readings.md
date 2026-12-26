@@ -1,8 +1,8 @@
 # Compiler readings, 2022–2026
 
-43 additions to the [original reading collection](original-collection.md), selected through December 8, 2026. Dates refer to the linked publication, talk or course edition. BBuf’s personal notes use the earliest dated copy in his repository, including earlier paths. Titles follow the source language.
+These 43 entries extend the [original bookmarks](original-collection.md) through December 8, 2026. I use the publication or talk date where available. For my own notes I use the earliest copy I could find in the repository, including files that have since moved.
 
-For hands-on study, see [four compiler investigations](compiler-engineering.md). The companion guide adds 25 sources, including nine engineering posts from 2026, with exercises on graph capture, reductions, buffer lifetime and regression diagnosis. Its entries are separate from the annual counts below.
+For examples you can run, see [why an add disappears](compiler-engineering.md#1-capture-and-fusion) or [where the extra 2,048 bytes in a matmul come from](compiler-engineering.md#3-storage-and-lifetime). That guide lists 25 sources separately, including nine engineering posts from 2026.
 
 [2022](#2022) · [2023](#2023) · [2024](#2024) · [2025](#2025) · [2026](#2026)
 

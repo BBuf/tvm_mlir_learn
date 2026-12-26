@@ -1,37 +1,36 @@
-## Run a current pass with TVM 0.27
+# Constant folding in Relax
 
-From the repository root, run `python relay/relax_fold_constant.py` with the LLVM-enabled CPU wheel. The example visits the actual call nodes around the pass. Two constant vectors can be added before execution, while multiplying their sum by a runtime argument must remain in the module. Both versions execute and check all output elements. The original Relay tutorial below describes the earlier IR and pass API. [Current Relax implementation](https://github.com/apache/tvm/blob/v0.27.0.post1/src/relax/transform/fold_constant.cc)
+Run `python relay/relax_fold_constant.py` from the repository root with the [TVM 0.27.0.post1 CPU wheel](../compile_tvm_in_docker.md#try-the-wheel-first).
 
-The CPU example prints these right-hand sides around `FoldConstant`. The first
-constant in the **after** module contains the elementwise sum `[5, 1, -4]`.
+[The script](relax_fold_constant.py) builds `x * ([2, -1, 0] + [3, 2, -4])`. Before [FoldConstant](https://github.com/apache/tvm/blob/v0.27.0.post1/src/relax/transform/fold_constant.cc) there are two calls. After the pass there is only a multiply.
 
 | Before | After |
 | --- | --- |
-| `R.add(metadata["ir.GenericConst"][0], metadata["ir.GenericConst"][1])` | Folded during compilation |
+| `R.add(metadata["ir.GenericConst"][0], metadata["ir.GenericConst"][1])` | The compiler evaluates the addition. |
 | `R.multiply(x, lv)` | `R.multiply(x, metadata["ir.GenericConst"][0])` |
 
-For input `[2, -3, 7]` both compiled modules must return `[10, -3, -28]`.
-The CPU workflow also executes the tiled matmul and factored reduction examples.
-
-# TVM Realy Learn
-
-## 1. Overview
-Learn TVM Relay, include how to use relay build a network, introduction of tvm pass infra, how to run a dl network in jetsonnano, 
-how to autotune(by AutoTVM) conv2d op in target(2080Ti, JetsonNano) and so on.
-
-
-## 2. Scripts
-+ `simplenet.py`: how to use relay build a conv+bn+relu simplenet.
-+ `tvm_relay_cuda.py`: how to autotune(by AutoTVM) conv2d op in target(2080Ti, JetsonNano).
-+ `use_pass_infra.py`: introdction of tvm pass infra and how to define a pass in python level.
-+ `jetsonnao`: how to use tvm relay in jetsonnano.
-
-## 3. requirements
+The index `[0]` belongs to each printed module’s own metadata table. Its value has changed. To see what the second module multiplies by, pass in three ones.
 
 ```sh
-tvm == 0.8.0.dev
-psutil 
-xgboost 
-tornado 
-cloudpickle
+python - <<'PY'
+import numpy as np
+import tvm
+from tvm import relax
+from relay.relax_fold_constant import build_module
+
+mod = relax.transform.FoldConstant()(build_module())
+vm = relax.VirtualMachine(tvm.compile(mod, target="llvm"), tvm.cpu())
+print(vm["main"](tvm.runtime.tensor(np.ones(3, dtype="float32"))).numpy())
+PY
 ```
+
+The result is `[5, 1, -4]`. The script also compiles both versions and checks two inputs. All zeros would pass with any finite multiplier. The second input, `[2, -3, 7]`, checks all three coefficients and gives `[10, -3, -28]`.
+
+## Relay and AutoTVM archive
+
+The earlier examples here use the TVM 0.8.0.dev APIs. Keep that environment separate from the Relax example.
+
+- [simplenet.py](simplenet.py) builds a convolution, batch normalization and ReLU in Relay.
+- [use_pass_infra.py](use_pass_infra.py) defines and runs Relay passes in Python.
+- [tune_relay_cuda.py](tune_relay_cuda.py) extracts the ResNet-50 convolutions for AutoTVM. The checked-in target is `nvidia/jetson-nano` with `sm_53`. Check both settings before trying another GPU. The original tuning setup also used `psutil`, `xgboost`, `tornado` and `cloudpickle`.
+- [Jetson Nano deployment](jetsonnano/README.md) describes the device setup and the model artifacts.

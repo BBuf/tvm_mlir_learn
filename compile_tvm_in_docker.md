@@ -1,11 +1,6 @@
 # Build Apache TVM with an LLVM CPU target
 
-The Relay examples under `relay/` document the 0.8 generation. For the current
-operator codegen example, the release checked on December 8, 2026 was
-`v0.27.0.post1` (`7b5acb32bd271342a24130f4ef439ff6c2e52c6c`, published
-September 29). Its wheel exposes `tvm.tirx`, `tvm.s_tir` and Relax.
-Apache's November TIRx article describes work that continues independently
-of this release. [Release](https://github.com/apache/tvm/releases/tag/v0.27.0.post1) · [TIRx design](https://tvm.apache.org/2026/11/03/rethinking-abstractions-in-the-agentic-era)
+The [CPU workflow](.github/workflows/archive-cpu.yml) pins [v0.27.0.post1](https://github.com/apache/tvm/releases/tag/v0.27.0.post1). That tag points to commit `7b5acb32bd271342a24130f4ef439ff6c2e52c6c`. This wheel exposes `tvm.tirx`, `tvm.s_tir` and Relax. The [older Relay scripts](relay/README.md#relay-and-autotvm-archive) use the 0.8 APIs. Apache’s [November TIRx design note](https://tvm.apache.org/2026/11/03/rethinking-abstractions-in-the-agentic-era) describes work after the September release.
 
 ## Try the wheel first
 
@@ -19,9 +14,7 @@ python -c 'import tvm; print(tvm.__version__, tvm.__file__, tvm.runtime.enabled(
 python codegen/op_build.py --shape 5 7 3
 ```
 
-Expect the last line to report a verified product. The script invokes the
-compiled function and checks all 15 output values. Printing an IRModule only
-tests the frontend.
+The last line should read `Verified (5, 7) @ (7, 3)`. [op_build.py](codegen/op_build.py) prints C source, then builds the same function for LLVM and checks all 15 outputs against NumPy. The C code you see on screen is a separate compilation target.
 
 ## Build from source inside a disposable container
 
